@@ -32,16 +32,18 @@ jobs:
 
       - name: Determine Release Tag
         id: release_tag
+        env:
+          INPUT_TAG_NAME: ${{ inputs.tag_name }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          if [ -n "${{ inputs.tag_name }}" ]; then
-            TAG="${{ inputs.tag_name }}"
-          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+          if [ -n "${INPUT_TAG_NAME}" ]; then
+            TAG="${INPUT_TAG_NAME}"
+          elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
           else
             TAG="v${VERSION}"
           fi
-          echo "tag_name=${TAG}" >> $GITHUB_OUTPUT
+          echo "tag_name=${TAG}" >> "$GITHUB_OUTPUT"
           echo "Using release tag: ${TAG}"
 
       - name: Setup protoc compiler
